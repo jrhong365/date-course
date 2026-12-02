@@ -286,7 +286,7 @@
                 <strong>실시간 공공 API 문화행사 · 날씨 자동 조합</strong>
               </div>
               <p>
-                한국관광공사 TourAPI, 서울 열린데이터 광장 문화행사, 실시간 기상 API를 마스터 CSV와 자동 결합합니다.
+                백엔드 서버에서 서울 열린데이터 광장 문화행사 API · Open-Meteo 실시간 기상 API · 검증 공공데이터를 자동 결합합니다.
               </p>
             </div>
             <label class="switch">
@@ -539,13 +539,13 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: PUBLIC API CENTER ==================== -->
+  <!-- ==================== MODAL: PUBLIC API & DB STATUS CENTER ==================== -->
   <div class="modal-backdrop hidden" id="modal-api">
     <div class="modal-sheet modal-lg">
       <div class="modal-head">
         <div>
-          <span class="step-kicker">공공데이터 포털 Open API 연동 센터</span>
-          <h3>실시간 공공 API 설정 및 테스트</h3>
+          <span class="step-kicker">백엔드 자동 연동 현황 · Supabase DB &amp; 공공 Open API</span>
+          <h3>실시간 백엔드 API · DB 연동 상태</h3>
         </div>
         <button class="icon-close" data-close="modal-api" type="button" aria-label="닫기">✕</button>
       </div>
@@ -554,28 +554,20 @@
         <div class="api-cards" id="api-provider-cards"></div>
 
         <div class="api-config-box">
-          <h4>공공 API 인증키 설정 (Supabase DB / 환경변수 연동)</h4>
-          <div class="api-field">
-            <label for="input-tour-key">
-              한국관광공사 TourAPI 4.0 인증키 <small>(공공데이터포털 data.go.kr — Encoding/Decoding 키 모두 자동 지원)</small>
-            </label>
-            <input type="text" id="input-tour-key" class="text-input" placeholder="data.go.kr에서 발급받은 일반 인증키를 붙여넣으세요" />
-          </div>
-          <div class="api-field">
-            <label for="input-seoul-key">
-              서울 열린데이터 광장 인증키 <small>(비워두면 기본 'sample' 키로 서울 문화행사 5건 실시간 조회)</small>
-            </label>
-            <input type="text" id="input-seoul-key" class="text-input" placeholder="sample (기본값)" />
-          </div>
+          <h4>백엔드 서버 자동 연동 구조</h4>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--ink-2);line-height:1.55;">
+            별도의 사용자 키 입력 없이 <strong>Vercel Serverless 백엔드</strong>가
+            <strong>서울 열린데이터 광장 문화행사 API</strong>, <strong>Open-Meteo 실시간 기상 API</strong>,
+            그리고 <strong>Supabase PostgreSQL DB</strong>를 자동으로 연동해 코스를 생성·저장합니다.
+          </p>
           <div class="api-config-actions">
-            <button class="btn btn-dark btn-sm" id="btn-save-api-keys" type="button">인증키 저장</button>
-            <button class="btn btn-primary btn-sm" id="btn-test-api" type="button">지금 실시간 공공 API 연결 테스트</button>
+            <button class="btn btn-primary btn-sm" id="btn-test-api" type="button">🔄 지금 백엔드 실시간 API 연결 테스트</button>
           </div>
           <div id="api-test-output" class="api-test-output hidden"></div>
         </div>
 
         <div class="api-logs-section">
-          <h4>최근 공공 API 호출 로그</h4>
+          <h4>최근 공공 API 호출 로그 (Supabase 실시간 기록)</h4>
           <div id="api-logs-table" class="api-logs-list"></div>
         </div>
       </div>

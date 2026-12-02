@@ -12,7 +12,7 @@ import uuid
 
 from db_store import DateNavStore, get_catalog
 from public_api import fetch_live_public_places, fetch_weather
-from region_coords import format_travel_segment, haversine_km
+from region_coords import format_travel_segment, get_region_center, haversine_km
 
 TIME_TEMPLATES = {
     "오전": [
@@ -127,32 +127,31 @@ def _query_candidates(
         if p["id"] not in exclude_ids and _matches_role(p, role_key, concept, companion)
     ]
 
-    # Fallback 1: broaden to same sido if sigungu has < 3 matching venues
+    # Fallback 1: broaden to nearest neighboring districts in same sido if sigungu has < 3 matching venues
+    center_lat, center_lng = get_region_center(sido, sigungu)
     if len(matched_local) + len(candidates) < 3:
         seen = {p["id"] for p in matched_local} | exclude_ids
-        for p in catalog.query(sido, ""):
-            if p["id"] in seen:
-                continue
-            if _matches_role(p, role_key, concept, companion):
-                cp = dict(p)
-                cp["_expanded_region"] = True
-                matched_local.append(cp)
-                seen.add(p["id"])
-                if len(matched_local) >= 25:
-                    break
-
-    # Fallback 2: any high-score place in same sido
-    if len(matched_local) + len(candidates) < 2:
-        seen = {p["id"] for p in matched_local} | exclude_ids
-        for p in catalog.query(sido, ""):
-            if p["id"] in seen:
-                continue
+        sido_cands = [
+            p for p in catalog.query(sido, "")
+            if p["id"] not in seen and _matches_role(p, role_key, concept, companion)
+        ]
+        sido_cands.sort(key=lambda p: haversine_km(center_lat, center_lng, p["lat"], p["lng"]))
+        for p in sido_cands[:20]:
             cp = dict(p)
             cp["_expanded_region"] = True
             matched_local.append(cp)
             seen.add(p["id"])
-            if len(matched_local) >= 15:
-                break
+
+    # Fallback 2: any nearest high-score place in same sido
+    if len(matched_local) + len(candidates) < 2:
+        seen = {p["id"] for p in matched_local} | exclude_ids
+        sido_any = [p for p in catalog.query(sido, "") if p["id"] not in seen]
+        sido_any.sort(key=lambda p: haversine_km(center_lat, center_lng, p["lat"], p["lng"]))
+        for p in sido_any[:15]:
+            cp = dict(p)
+            cp["_expanded_region"] = True
+            matched_local.append(cp)
+            seen.add(p["id"])
 
     for p in matched_local[:50]:
         bonus = 0
@@ -165,7 +164,8 @@ def _query_candidates(
         if p.get("category") == "공방·체험" and role_key in ("workshop_or_spot", "workshop_or_cafe"):
             bonus += 14
         if p.get("_expanded_region"):
-            bonus -= 22
+            dist_center = haversine_km(center_lat, center_lng, p["lat"], p["lng"])
+            bonus -= min(45, 22 + int(dist_center * 3))
         p["_rank_bonus"] = bonus
         candidates.append(p)
 

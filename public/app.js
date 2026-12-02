@@ -129,6 +129,9 @@ function switchView(viewName) {
     tab.classList.toggle("active", tab.dataset.view === viewName);
   });
 
+  if (viewName === "planner" && !state.bootstrap) {
+    loadBootstrap();
+  }
   if (viewName === "saved") loadSavedCourses();
   if (viewName === "metrics") loadMetrics();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -145,8 +148,7 @@ function closeModal(id) {
 }
 
 /* ==================== Bootstrap & Home ==================== */
-async function initApp() {
-  bindStaticEvents();
+async function loadBootstrap() {
   try {
     const data = await apiFetch("/api/bootstrap");
     state.bootstrap = data;
@@ -154,15 +156,23 @@ async function initApp() {
     renderRegionSelectors();
     updateSummaryBar();
     updateSavedBadge(data.metrics?.courses_saved || 0);
+    return data;
+  } catch (err) {
+    showToast("초기 데이터를 불러오지 못했습니다: " + err.message);
+    return null;
+  }
+}
 
+async function initApp() {
+  bindStaticEvents();
+  const data = await loadBootstrap();
+  if (data) {
     // Check if opened via non-login share link: /?share=<course_id>
     const params = new URLSearchParams(window.location.search);
     const shareId = params.get("share");
     if (shareId) {
       await openSharedCourse(shareId);
     }
-  } catch (err) {
-    showToast("초기 데이터를 불러오지 못했습니다: " + err.message);
   }
 }
 
@@ -1338,8 +1348,8 @@ function bindStaticEvents() {
   document.getElementById("btn-submit-feedback").addEventListener("click", submitFeedback);
 
   // Public API config & test
-  document.getElementById("btn-save-api-keys").addEventListener("click", savePublicApiKeys);
-  document.getElementById("btn-test-api").addEventListener("click", testPublicApiLive);
+  document.getElementById("btn-save-api-keys")?.addEventListener("click", savePublicApiKeys);
+  document.getElementById("btn-test-api")?.addEventListener("click", testPublicApiLive);
 
   // Modal close buttons & backdrop click
   document.querySelectorAll("[data-close]").forEach((btn) => {
