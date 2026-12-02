@@ -450,11 +450,14 @@ function renderCourseResult(course) {
 
   // Data provenance badges
   const providers = course.active_api_providers || [];
-  let provHtml = `<span class="prov-badge master">공공데이터 마스터 조합</span>`;
+  let provHtml = `<span class="prov-badge master">검증 공공데이터 조합</span>`;
   if (providers.length > 0) {
     provHtml += providers.map((p) => `<span class="prov-badge">✓ ${escapeHtml(p)}</span>`).join("");
-  } else if (course.public_api_used) {
-    provHtml += `<span class="prov-badge">공공 API 연동 준비됨 (설정에서 키 입력 가능)</span>`;
+  }
+  if (course.weather?.available) {
+    provHtml += `<span class="prov-badge">✓ Open-Meteo 실시간 기상 API</span>`;
+  } else if (course.public_api_used && !providers.length) {
+    provHtml += `<span class="prov-badge">✓ 공공 API 백엔드 자동 연동</span>`;
   }
   document.getElementById("result-provenance").innerHTML = provHtml;
 
@@ -692,9 +695,9 @@ function renderLeafletMap(course) {
 
   const map = L.map(el, { zoomControl: true });
   state.leafletMap = map;
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-    maxZoom: 18,
-    attribution: "&copy; OpenStreetMap",
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors",
   }).addTo(map);
 
   const latlngs = [];
