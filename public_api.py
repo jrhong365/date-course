@@ -187,12 +187,12 @@ def fetch_seoul_cultural_events(
                 lat, lng = estimate_place_coords("서울", guname, place_name, title)
 
             detail_parts = [p for p in [place_name, date_str, use_fee] if p]
-            # Use venue name (place_name) for accurate map search when available!
+            # Use venue name (place_name) alone for pinpoint Naver/Kakao map matching!
             map_query_name = place_name or title
             places.append({
                 "id": f"SEOUL_EVT_{idx}_{abs(hash(title)) % 100000}",
                 "name": title,
-                "map_query": f"서울 {guname} {map_query_name}".strip(),
+                "map_query": map_query_name,
                 "category": "여행·명소",
                 "sub_category": f"서울시 {codename}",
                 "sido": "서울",

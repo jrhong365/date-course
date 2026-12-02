@@ -249,7 +249,7 @@ def handle_api_request(method: str, path: str, body: dict | None = None) -> tupl
                 name = (body.get("name") or "").strip()
                 seoul_events = fetch_seoul_cultural_events(store, sigungu, force=False) if sido == "서울" else []
                 tour_places = fetch_tour_api_places(store, sido, sigungu, force=False)
-                query = f"{sido} {sigungu} {name}".strip()
+                query = name.split(" · ")[0].strip() or f"{sigungu} {name}".strip()
                 return 200, {
                     "checked_at": datetime.datetime.now(
                         datetime.timezone(datetime.timedelta(hours=9))

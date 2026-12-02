@@ -63,27 +63,26 @@ function showToast(msg) {
 }
 
 function buildMapUrls(stop) {
-  let query = "";
+  let cleanName = "";
   if (stop.map_query && String(stop.map_query).trim()) {
-    query = String(stop.map_query).trim();
+    cleanName = String(stop.map_query).trim();
   } else {
     let raw = String(stop.name || "").trim();
-    // If combined landmark label like "전주 한옥마을 · 경기전", search the primary venue name
     if (raw.includes(" · ")) {
       raw = raw.split(" · ")[0].trim();
     }
-    const cleanName = raw
+    cleanName = raw
       .replace(/\[[^\]]*\]/g, " ")
       .replace(/\([^)]*\)/g, " ")
       .replace(/[/\\?#&%]+/g, " ")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 36);
-    const regionPrefix = cleanName.includes(stop.sigungu || "")
-      ? (stop.sido || "")
-      : `${stop.sido || ""} ${stop.sigungu || ""}`;
-    query = `${regionPrefix} ${cleanName}`.replace(/\s+/g, " ").trim();
   }
+  // Search ONLY the venue name so Naver Map / Kakao Map jumps directly to the place card
+  // without breaking on "시도 시군구" prefixes! (Only add dong for ultra-short 1~2 char generic CSV names)
+  const isVeryShortGeneric = cleanName.length <= 2 && stop.source === "public_master_clean" && stop.dong;
+  const query = isVeryShortGeneric ? `${cleanName} ${stop.dong}` : cleanName;
   const enc = encodeURIComponent(query);
   return {
     query,
