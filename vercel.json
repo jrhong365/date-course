@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
+    }
+  ],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 10,
+      "includeFiles": "data/{verified_places.json,public_places_clean.json.gz}",
+      "excludeFiles": "{public/**,static/**,data/date_nav.db,data/date_places_master.csv,data/runtime.db}"
+    }
+  }
+}

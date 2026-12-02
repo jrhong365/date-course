@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>데이트 내비게이션 — 공공데이터 기반 맞춤형 데이트 코스 큐레이션</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Sticky Navigation -->
+  <header class="top-header">
+    <div class="header-inner">
+      <button class="brand-btn" id="btn-brand-home" type="button" aria-label="데이트 내비게이션 홈">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>데이트 내비게이션</strong>
+          <small>Date Navigation</small>
+        </span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="메인 메뉴">
+        <button class="nav-tab active" data-view="home" type="button">홈</button>
+        <button class="nav-tab" data-view="planner" type="button">코스 만들기</button>
+        <button class="nav-tab" data-view="saved" type="button">
+          내 일정함 <span class="nav-badge" id="saved-count-badge">0</span>
+        </button>
+        <button class="nav-tab" data-view="metrics" type="button">핵심 지표</button>
+      </nav>
+
+      <button class="api-pill-btn" id="btn-open-api" type="button">
+        <span class="status-dot" id="header-api-dot"></span>
+        <span id="header-api-label">API · DB</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== VIEW 1: HOME / LANDING ==================== -->
+    <section class="view active" id="view-home">
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="eyebrow-pill">
+            <span class="eyebrow-dot"></span>
+            데이트 계획계의 내비게이션 · 공공데이터 큐레이션
+          </div>
+          <h1 class="hero-title">
+            목적지만 고르면 <span class="accent">1분 만에 끝나는</span><br />
+            맞춤형 데이트 일정
+          </h1>
+          <p class="hero-desc">
+            광고성 블로그 후기 대신 전국 <strong id="hero-total-places">4,468</strong>건의 검증·정제 공공데이터와
+            실시간 공공 API(서울 문화행사·TourAPI·기상)를 자동 조합해 동선 겹침 없는 시간대별 데이트 코스를 설계해 드려요.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="btn-start-planner" type="button">
+              <span>코스 만들기 시작</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+            <button class="btn btn-outline btn-lg" id="btn-hero-api" type="button">
+              API · Supabase DB 현황
+            </button>
+          </div>
+
+          <div class="trust-strip">
+            <div class="trust-item">
+              <strong id="trust-master-count">4,468건</strong>
+              <span>전국 17개 시/도 정제 공공데이터</span>
+            </div>
+            <div class="trust-divider"></div>
+            <div class="trust-item">
+              <strong id="trust-db-provider">Supabase DB</strong>
+              <span id="trust-db-sub">코스·평가 클라우드 영구 저장</span>
+            </div>
+            <div class="trust-divider"></div>
+            <div class="trust-item">
+              <strong>3종 API</strong>
+              <span>서울문화 · 기상 · TourAPI</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Preview Mini Card (matches Slide 8 mockup) -->
+        <div class="hero-preview">
+          <div class="phone-mock">
+            <div class="phone-mock-head">
+              <div>
+                <span class="mock-title">종로 힐링 데이트</span>
+                <span class="mock-sub">종일 · 힐링 · 커플</span>
+              </div>
+              <span class="mock-live-badge">공공 API</span>
+            </div>
+            <div class="mock-route-svg">
+              <svg viewBox="0 0 260 88" width="100%" height="88">
+                <rect x="0" y="0" width="260" height="88" rx="12" fill="#ECEFF4" />
+                <line x1="108" y1="0" x2="132" y2="88" stroke="#FFFFFF" stroke-width="9" />
+                <line x1="0" y1="54" x2="260" y2="38" stroke="#FFFFFF" stroke-width="7" />
+                <path d="M 38 28 Q 92 22 130 48 T 222 64" fill="none" stroke="#2D5A88" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round" />
+                <circle cx="38" cy="28" r="10" fill="#B93C2B" />
+                <text x="38" y="32" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">1</text>
+                <circle cx="130" cy="48" r="10" fill="#B93C2B" />
+                <text x="130" y="52" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">2</text>
+                <circle cx="222" cy="64" r="10" fill="#B93C2B" />
+                <text x="222" y="68" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">3</text>
+              </svg>
+            </div>
+            <div class="mock-timeline">
+              <div class="mock-step">
+                <span class="mock-time">11:00</span>
+                <div><strong>전시 · 문화 관람</strong><small>공공 API 문화행사 데이터</small></div>
+              </div>
+              <div class="mock-step">
+                <span class="mock-time">13:00</span>
+                <div><strong>추천 맛집</strong><small>도보권 로컬 식당 자동 매칭</small></div>
+              </div>
+              <div class="mock-step">
+                <span class="mock-time">15:00</span>
+                <div><strong>감성 카페 · 산책</strong><small>마음에 안 들면 1클릭 교체</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>인기 코스 바로 체험하기</h2>
+            <p>조건 입력 없이 클릭 한 번으로 실제 공공데이터 기반 코스를 확인해 보세요.</p>
+          </div>
+        </div>
+        <div class="preset-grid" id="preset-grid"></div>
+      </div>
+
+      <!-- 3-Step Guide -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>이용 가이드 · 3단계로 끝나는 데이트 설계</h2>
+            <p>복잡한 검색 대신 태그만 눌러 일정 계획 피로감을 없앴습니다.</p>
+          </div>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <span class="guide-num">01</span>
+            <h3>태그만 눌러 조건 선택</h3>
+            <p>지역(시/군/구), 시간대, 컨셉, 동행자 특성만 고르면 타이핑 없이 필터링이 끝납니다.</p>
+          </article>
+          <article class="guide-card">
+            <span class="guide-num">02</span>
+            <h3>공공데이터·API 원스톱 동선</h3>
+            <p>마스터 DB와 실시간 공공 API(축제·전시·날씨)를 조합해 동선 겹침 없는 시간표를 완성합니다.</p>
+          </article>
+          <article class="guide-card">
+            <span class="guide-num">03</span>
+            <h3>마음에 안 드는 장소만 즉시 교체</h3>
+            <p>장소마다 ‘예/아니오’로 확인하고, 반경 확장(1km→3km) 대안 리스트에서 바로 바꿔 끼웁니다.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Master DB Category Overview -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>탑재된 공공데이터 마스터 현황</h2>
+            <p>제공된 <code>date_places_master.csv</code> 전체 데이터가 SQLite로 실시간 색인되어 있습니다.</p>
+          </div>
+        </div>
+        <div class="cat-stat-grid" id="category-stat-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CONDITION INPUT (PLANNER) ==================== -->
+    <section class="view" id="view-planner">
+      <div class="planner-wrap">
+        <div class="planner-header">
+          <span class="step-kicker">STEP 1 · 조건 입력</span>
+          <h1>어떤 데이트를 할까요?</h1>
+          <p>복잡한 타이핑 대신 원하는 태그만 눌러주세요. 1분 안에 최적 동선을 짜드려요.</p>
+        </div>
+
+        <div class="planner-card">
+          <!-- 2.1 Region -->
+          <div class="form-section">
+            <div class="form-label-row">
+              <label class="form-label">1. 어디로 갈까요? <span class="req">지역 선택</span></label>
+              <div class="region-search-wrap">
+                <input type="text" id="region-search-input" class="region-search" placeholder="시/군/구 빠른 검색 (예: 종로구, 해운대구)" />
+              </div>
+            </div>
+            <div class="chip-grid" id="sido-chips"></div>
+            <div class="sigungu-box">
+              <div class="sigungu-header">
+                <span id="sigungu-label">서울 세부 지역 (시/군/구)</span>
+                <small id="sigungu-count-hint"></small>
+              </div>
+              <div class="sigungu-chips" id="sigungu-chips"></div>
+            </div>
+          </div>
+
+          <!-- 2.2 Time Slot -->
+          <div class="form-section">
+            <label class="form-label">2. 언제가 좋으세요? <span class="req">시간대</span></label>
+            <div class="option-cards cols-4" id="time-options">
+              <button type="button" class="option-card" data-value="오전">
+                <strong>오전</strong>
+                <span>10:30 ~ 14:00 · 3곳</span>
+              </button>
+              <button type="button" class="option-card" data-value="오후">
+                <strong>오후</strong>
+                <span>13:30 ~ 18:00 · 3곳</span>
+              </button>
+              <button type="button" class="option-card selected" data-value="종일">
+                <strong>종일</strong>
+                <span>11:00 ~ 19:00 · 4곳</span>
+              </button>
+              <button type="button" class="option-card" data-value="저녁">
+                <strong>저녁·야간</strong>
+                <span>17:30 ~ 21:00 · 3곳</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2.3 Concept -->
+          <div class="form-section">
+            <label class="form-label">3. 어떤 분위기인가요? <span class="req">컨셉</span></label>
+            <div class="option-cards cols-5" id="concept-options">
+              <button type="button" class="option-card selected" data-value="힐링">
+                <strong>🌿 힐링</strong>
+                <span>산책·전시·여유</span>
+              </button>
+              <button type="button" class="option-card" data-value="맛집">
+                <strong>🍽️ 맛집</strong>
+                <span>로컬 미식 중심</span>
+              </button>
+              <button type="button" class="option-card" data-value="문화">
+                <strong>🎨 문화</strong>
+                <span>전시·축제·공방</span>
+              </button>
+              <button type="button" class="option-card" data-value="감성">
+                <strong>☕ 감성</strong>
+                <span>카페·무드 스팟</span>
+              </button>
+              <button type="button" class="option-card" data-value="액티비티">
+                <strong>✨ 액티비티</strong>
+                <span>체험·공방·놀거리</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2.4 Companion -->
+          <div class="form-section">
+            <label class="form-label">4. 누구와 함께하나요? <span class="req">동행자</span></label>
+            <div class="option-cards cols-4" id="companion-options">
+              <button type="button" class="option-card selected" data-value="커플">
+                <strong>커플</strong>
+                <span>연애 초기 · 로맨틱</span>
+              </button>
+              <button type="button" class="option-card" data-value="부부">
+                <strong>부부</strong>
+                <span>편안한 주말 나들이</span>
+              </button>
+              <button type="button" class="option-card" data-value="친구">
+                <strong>친구</strong>
+                <span>트렌디 · 액티브</span>
+              </button>
+              <button type="button" class="option-card" data-value="가족">
+                <strong>가족</strong>
+                <span>쾌적한 동선 위주</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Public API Fusion Toggle -->
+          <div class="api-toggle-box">
+            <div class="api-toggle-info">
+              <div class="api-toggle-title">
+                <span class="teal-badge">공공 API 연동</span>
+                <strong>실시간 공공 API 문화행사 · 날씨 자동 조합</strong>
+              </div>
+              <p>
+                한국관광공사 TourAPI, 서울 열린데이터 광장 문화행사, 실시간 기상 API를 마스터 CSV와 자동 결합합니다.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-public-api" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Sticky Selection Summary & Submit -->
+        <div class="planner-submit-bar">
+          <div class="selected-summary">
+            <span class="summary-kicker">선택한 조건</span>
+            <strong id="selected-summary-text">서울 종로구 · 종일 · 힐링 · 커플</strong>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-generate-course" type="button">
+            <span>코스 만들기</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: COURSE RESULT ==================== -->
+    <section class="view" id="view-result">
+      <div id="shared-banner" class="shared-banner hidden">
+        <div>
+          <strong>공유받은 데이트 코스예요</strong>
+          <span>비로그인 상태에서도 링크만으로 완성된 타임라인과 동선을 바로 확인할 수 있어요.</span>
+        </div>
+        <button class="btn btn-sm btn-outline" id="btn-shared-make-mine" type="button">나도 새 코스 만들기</button>
+      </div>
+
+      <div class="result-top-bar">
+        <button class="btn btn-ghost" id="btn-back-planner" type="button">
+          ← 조건 다시 고르기
+        </button>
+        <div class="result-top-actions">
+          <button class="btn btn-outline btn-sm" id="btn-regenerate" type="button">↻ 다른 조합 추천</button>
+          <button class="btn btn-outline btn-sm" id="btn-save-course" type="button">☆ 일정함 저장</button>
+          <button class="btn btn-primary btn-sm" id="btn-share-course" type="button">공유하기</button>
+        </div>
+      </div>
+
+      <!-- Course Title & Context Banner -->
+      <div class="result-hero-card">
+        <div class="result-hero-left">
+          <div class="result-pills" id="result-meta-pills"></div>
+          <h1 id="result-title">종로 힐링 데이트</h1>
+          <p id="result-companion-tip" class="companion-tip"></p>
+        </div>
+        <div class="result-hero-right">
+          <div class="weather-card" id="result-weather-card"></div>
+          <div class="provenance-strip" id="result-provenance"></div>
+        </div>
+      </div>
+
+      <!-- Main Split Layout: Map (Left/Top) + Timeline (Right/Main) -->
+      <div class="result-grid">
+        <!-- Map & Route Column -->
+        <aside class="map-column">
+          <div class="map-card">
+            <div class="map-card-head">
+              <div>
+                <h3>지도 기반 최적 동선</h3>
+                <p id="route-summary-text">총 4곳 · 예상 이동 0km</p>
+              </div>
+              <div class="segmented-control" role="tablist">
+                <button type="button" class="seg-btn active" id="btn-map-svg">동선 뷰</button>
+                <button type="button" class="seg-btn" id="btn-map-leaflet">실제 지도</button>
+              </div>
+            </div>
+
+            <div class="map-stage">
+              <div id="svg-route-map" class="svg-map-wrap"></div>
+              <div id="leaflet-map" class="leaflet-map-wrap hidden"></div>
+            </div>
+
+            <div class="map-legend">
+              <span><i class="dot-master"></i> 공공데이터 마스터</span>
+              <span><i class="dot-api"></i> 실시간 공공 API</span>
+              <span class="legend-hint">핀 클릭 시 해당 일정으로 이동</span>
+            </div>
+          </div>
+
+          <!-- Feedback Card (IA #8) -->
+          <div class="feedback-card" id="feedback-card">
+            <div class="feedback-head">
+              <span class="step-kicker">만족도 평가</span>
+              <h3>이 코스가 마음에 드셨나요?</h3>
+              <p>남겨주신 별점과 태그는 추천 알고리즘 품질 개선과 핵심 지표 집계에 반영됩니다.</p>
+            </div>
+            <div class="star-row" id="star-row" role="radiogroup" aria-label="별점 선택">
+              <button type="button" class="star-btn" data-star="1">★</button>
+              <button type="button" class="star-btn" data-star="2">★</button>
+              <button type="button" class="star-btn" data-star="3">★</button>
+              <button type="button" class="star-btn" data-star="4">★</button>
+              <button type="button" class="star-btn" data-star="5">★</button>
+              <span class="star-label" id="star-label">별점을 눌러주세요</span>
+            </div>
+            <div class="fb-tags" id="fb-tags">
+              <button type="button" class="fb-tag" data-tag="동선이 편해요">동선이 편해요</button>
+              <button type="button" class="fb-tag" data-tag="새로운 장소를 알았어요">새로운 장소를 알았어요</button>
+              <button type="button" class="fb-tag" data-tag="동행자가 좋아했어요">동행자가 좋아했어요</button>
+              <button type="button" class="fb-tag" data-tag="시간 배치가 적절해요">시간 배치가 적절해요</button>
+              <button type="button" class="fb-tag" data-tag="정보가 믿음직해요">정보가 믿음직해요</button>
+              <button type="button" class="fb-tag" data-tag="대체 장소가 아쉬워요">대체 장소가 아쉬워요</button>
+            </div>
+            <textarea id="fb-comment" class="fb-textarea" rows="2" placeholder="한 줄 의견을 남겨주세요 (선택)"></textarea>
+            <button type="button" class="btn btn-dark btn-full" id="btn-submit-feedback">만족도 평가 제출하기</button>
+            <div class="fb-done hidden" id="fb-done-msg">
+              감사합니다! 만족도 평가가 핵심 지표에 반영되었습니다.
+            </div>
+          </div>
+        </aside>
+
+        <!-- Timeline Column -->
+        <div class="timeline-column">
+          <div class="timeline-head">
+            <h2>시간대별 상세 일정</h2>
+            <span>각 장소마다 <strong>[아니오]</strong>를 눌러 바로 교체할 수 있어요</span>
+          </div>
+          <div id="timeline-list" class="timeline-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SAVED COURSES (MY PAGE) ==================== -->
+    <section class="view" id="view-saved">
+      <div class="section-head">
+        <div>
+          <span class="step-kicker">마이페이지</span>
+          <h1>내 일정함</h1>
+          <p>저장한 데이트 코스를 언제든 다시 열고 장소를 교체하거나 친구에게 공유하세요.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-saved-new" type="button">+ 새 코스 만들기</button>
+      </div>
+      <div id="saved-list" class="saved-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: KEY METRICS & FEEDBACK DASHBOARD ==================== -->
+    <section class="view" id="view-metrics">
+      <div class="section-head">
+        <div>
+          <span class="step-kicker">핵심 지표 (Key Metrics)</span>
+          <h1>사용자 피드백 · 서비스 지표 대시보드</h1>
+          <p>린캔버스의 핵심 지표(코스 생성·저장·공유 수, 만족도 평점, 공공 API 호출 현황)를 실시간으로 집계합니다.</p>
+        </div>
+        <button class="btn btn-outline" id="btn-refresh-metrics" type="button">↻ 새로고침</button>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="metrics-split">
+        <div class="panel-card">
+          <h3>자주 선택된 피드백 태그</h3>
+          <div id="metrics-tags-list" class="tag-bars"></div>
+        </div>
+        <div class="panel-card">
+          <h3>최근 사용자 테스트 후기</h3>
+          <div id="metrics-reviews-list" class="reviews-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LOADING OVERLAY (IA #3) ==================== -->
+  <div class="loading-overlay hidden" id="loading-overlay" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <h3>맞춤형 데이트 코스를 설계하고 있어요</h3>
+      <ul class="loading-steps" id="loading-steps">
+        <li class="active">1. 조건별 공공데이터 마스터 필터링</li>
+        <li>2. 실시간 공공 API 문화행사 · 기상 조합</li>
+        <li>3. 동선 겹침 없는 시간대별 경로 최적화</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PLACE SWAP (IA #5 + Exception #1) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-swap">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <span class="step-kicker" id="swap-slot-kicker">13:00 추천 맛집</span>
+          <h3>마음에 드나요? <span class="pill-no">아니오</span></h3>
+        </div>
+        <button class="icon-close" data-close="modal-swap" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="swap-status-bar">
+        <span class="radius-badge" id="swap-radius-badge">1km 동일 권역</span>
+        <span class="swap-current-name" id="swap-current-name"></span>
+      </div>
+
+      <div class="fallback-alert hidden" id="swap-fallback-alert"></div>
+
+      <div class="swap-list" id="swap-list"></div>
+
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close="modal-swap" type="button">취소</button>
+        <button class="btn btn-primary" id="btn-confirm-swap" type="button" disabled>이 장소로 바꾸기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESERVATION & EXCEPTION (IA #6 + Exception #2) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-reserve">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-head">
+        <div>
+          <span class="step-kicker">외부 예약 · 상세 연동</span>
+          <h3 id="reserve-place-name">장소명</h3>
+        </div>
+        <button class="icon-close" data-close="modal-reserve" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div id="reserve-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-full" data-close="modal-reserve" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SHARE COURSE (IA #7 + Exception #3) ==================== -->
+  <div class="modal-backdrop hidden" id="modal-share">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-head">
+        <div>
+          <span class="step-kicker">저장 · 공유</span>
+          <h3>코스 공유하기</h3>
+        </div>
+        <button class="icon-close" data-close="modal-share" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="share-note">
+          비로그인 친구도 공유 링크만으로 웹에서 완성된 데이트 코스를 바로 볼 수 있어요.
+        </p>
+        <label class="small-label">웹 공유 링크 (비로그인 조회 지원)</label>
+        <div class="copy-row">
+          <input type="text" id="share-url-input" class="text-input" readonly />
+          <button class="btn btn-primary btn-sm" id="btn-copy-share-url" type="button">링크 복사</button>
+        </div>
+
+        <label class="small-label" style="margin-top:16px;">카카오톡 · 메신저 공유용 일정표</label>
+        <textarea id="share-text-preview" class="share-textarea" rows="7" readonly></textarea>
+        <button class="btn btn-kakao btn-full" id="btn-copy-kakao-text" type="button">
+          💬 카카오톡용 일정 텍스트 복사하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PUBLIC API CENTER ==================== -->
+  <div class="modal-backdrop hidden" id="modal-api">
+    <div class="modal-sheet modal-lg">
+      <div class="modal-head">
+        <div>
+          <span class="step-kicker">공공데이터 포털 Open API 연동 센터</span>
+          <h3>실시간 공공 API 설정 및 테스트</h3>
+        </div>
+        <button class="icon-close" data-close="modal-api" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="api-cards" id="api-provider-cards"></div>
+
+        <div class="api-config-box">
+          <h4>공공 API 인증키 설정 (Supabase DB / 환경변수 연동)</h4>
+          <div class="api-field">
+            <label for="input-tour-key">
+              한국관광공사 TourAPI 4.0 인증키 <small>(공공데이터포털 data.go.kr — Encoding/Decoding 키 모두 자동 지원)</small>
+            </label>
+            <input type="text" id="input-tour-key" class="text-input" placeholder="data.go.kr에서 발급받은 일반 인증키를 붙여넣으세요" />
+          </div>
+          <div class="api-field">
+            <label for="input-seoul-key">
+              서울 열린데이터 광장 인증키 <small>(비워두면 기본 'sample' 키로 서울 문화행사 5건 실시간 조회)</small>
+            </label>
+            <input type="text" id="input-seoul-key" class="text-input" placeholder="sample (기본값)" />
+          </div>
+          <div class="api-config-actions">
+            <button class="btn btn-dark btn-sm" id="btn-save-api-keys" type="button">인증키 저장</button>
+            <button class="btn btn-primary btn-sm" id="btn-test-api" type="button">지금 실시간 공공 API 연결 테스트</button>
+          </div>
+          <div id="api-test-output" class="api-test-output hidden"></div>
+        </div>
+
+        <div class="api-logs-section">
+          <h4>최근 공공 API 호출 로그</h4>
+          <div id="api-logs-table" class="api-logs-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

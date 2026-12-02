@@ -1,0 +1,2 @@
+# Zero third-party Python dependencies required!
+# Date Navigation runs on Python 3 standard library + Supabase REST API + Public APIs.
