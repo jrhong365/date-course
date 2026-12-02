@@ -39,10 +39,28 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return {}
 
-    def _dispatch(self, method: str) -> None:
+    def _resolve_route_path(self) -> str:
         parsed = urllib.parse.urlparse(self.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+        if "__path" in qs and qs["__path"]:
+            route_path = qs["__path"][0]
+        elif parsed.path in ("/api/index.py", "/api/index", "/"):
+            route_path = (
+                self.headers.get("x-vercel-original-path")
+                or self.headers.get("x-invoke-path")
+                or parsed.path
+            )
+        else:
+            route_path = parsed.path
+        route_path = urllib.parse.urlparse(route_path).path
+        if not route_path.startswith("/"):
+            route_path = "/" + route_path
+        return route_path
+
+    def _dispatch(self, method: str) -> None:
+        route_path = self._resolve_route_path()
         body = self._read_json_body() if method in ("POST", "PUT", "PATCH") else {}
-        status, payload = handle_api_request(method, parsed.path, body)
+        status, payload = handle_api_request(method, route_path, body)
         self._send_json(status, payload)
 
     def do_OPTIONS(self):

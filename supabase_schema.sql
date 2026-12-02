@@ -71,9 +71,13 @@ CREATE TABLE IF NOT EXISTS public.app_settings (
 );
 
 -- =====================================================================
--- Row Level Security (RLS) 설정
+-- Row Level Security (RLS) & API 권한 설정
 -- 비로그인 사용자도 코스 생성·저장·공유 링크 조회·평가가 가능하도록 정책 허용
 -- =====================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
 ALTER TABLE public.saved_courses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.metrics_events ENABLE ROW LEVEL SECURITY;

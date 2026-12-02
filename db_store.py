@@ -275,10 +275,13 @@ class DateNavStore:
             url = f"{url}?{query}"
         headers = {
             "apikey": self.supabase_key,
-            "Authorization": f"Bearer {self.supabase_key}",
             "Accept": "application/json",
             "Content-Type": "application/json",
         }
+        # Only pass Authorization: Bearer for legacy JWT keys (eyJ...);
+        # new Supabase sb_publishable_ / sb_secret_ keys authenticate via apikey header alone.
+        if self.supabase_key.startswith("eyJ"):
+            headers["Authorization"] = f"Bearer {self.supabase_key}"
         if prefer:
             headers["Prefer"] = prefer
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
