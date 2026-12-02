@@ -134,6 +134,7 @@ def handle_api_request(method: str, path: str, body: dict | None = None) -> tupl
                 concept = (body.get("concept") or "힐링").strip()
                 companion = (body.get("companion") or "커플").strip()
                 enable_public_api = bool(body.get("enable_public_api", True))
+                exclude_ids = body.get("exclude_ids") if isinstance(body.get("exclude_ids"), list) else []
 
                 course = generate_course(
                     store=store,
@@ -143,6 +144,7 @@ def handle_api_request(method: str, path: str, body: dict | None = None) -> tupl
                     concept=concept,
                     companion=companion,
                     enable_public_api=enable_public_api,
+                    exclude_ids=[str(x) for x in exclude_ids[:30]],
                 )
                 return 200, {"course": course}
 

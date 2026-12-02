@@ -342,7 +342,10 @@ function updateSummaryBar() {
 }
 
 /* ==================== Course Generation (IA #3) ==================== */
-async function runCourseGeneration() {
+let recentGeneratedStopIds = [];
+let recentRegionKey = "";
+
+async function runCourseGeneration(isRegenerate = false) {
   const overlay = document.getElementById("loading-overlay");
   const steps = Array.from(document.querySelectorAll("#loading-steps li"));
   steps.forEach((li, i) => {
@@ -350,6 +353,21 @@ async function runCourseGeneration() {
     if (i === 0) li.classList.add("active");
   });
   overlay.classList.remove("hidden");
+
+  const regionKey = `${state.selected.sido}|${state.selected.sigungu}|${state.selected.concept}`;
+  if (!isRegenerate || regionKey !== recentRegionKey) {
+    recentGeneratedStopIds = [];
+    recentRegionKey = regionKey;
+  } else if (state.currentCourse?.stops?.length) {
+    state.currentCourse.stops.forEach((s) => {
+      if (s.id && !recentGeneratedStopIds.includes(s.id)) {
+        recentGeneratedStopIds.push(s.id);
+      }
+    });
+    if (recentGeneratedStopIds.length > 16) {
+      recentGeneratedStopIds = recentGeneratedStopIds.slice(-12);
+    }
+  }
 
   // Smooth step progression so the backend pipeline feels transparent & crisp
   const t1 = setTimeout(() => {
@@ -364,10 +382,14 @@ async function runCourseGeneration() {
   }, 700);
 
   try {
+    const payload = {
+      ...state.selected,
+      exclude_ids: isRegenerate ? recentGeneratedStopIds : [],
+    };
     const [res] = await Promise.all([
       apiFetch("/api/courses/generate", {
         method: "POST",
-        body: JSON.stringify(state.selected),
+        body: JSON.stringify(payload),
       }),
       new Promise((r) => setTimeout(r, 950)),
     ]);
@@ -1261,7 +1283,7 @@ function bindStaticEvents() {
   document.getElementById("btn-saved-new").addEventListener("click", () => switchView("planner"));
   document.getElementById("btn-shared-make-mine").addEventListener("click", () => switchView("planner"));
   document.getElementById("btn-back-planner").addEventListener("click", () => switchView("planner"));
-  document.getElementById("btn-regenerate").addEventListener("click", runCourseGeneration);
+  document.getElementById("btn-regenerate").addEventListener("click", () => runCourseGeneration(true));
   document.getElementById("btn-save-course").addEventListener("click", toggleSaveCurrentCourse);
   document.getElementById("btn-share-course").addEventListener("click", openShareModal);
   document.getElementById("btn-refresh-metrics").addEventListener("click", loadMetrics);
@@ -1289,7 +1311,7 @@ function bindStaticEvents() {
     state.selected.enable_public_api = e.target.checked;
   });
 
-  document.getElementById("btn-generate-course").addEventListener("click", runCourseGeneration);
+  document.getElementById("btn-generate-course").addEventListener("click", () => runCourseGeneration(false));
 
   // Map mode toggle
   document.getElementById("btn-map-svg").addEventListener("click", () => {

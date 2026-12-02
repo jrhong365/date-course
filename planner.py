@@ -178,12 +178,21 @@ def _pick_best_candidate(
     used_names: set[str],
     used_sub_cats: set[str],
     role_key: str,
+    avoid_ids: set[str] | None = None,
+    diversify: bool = False,
 ) -> dict | None:
     filtered = [c for c in candidates if c["name"] not in used_names]
     if not filtered:
         filtered = candidates
     if not filtered:
         return None
+
+    avoid_ids = avoid_ids or set()
+    # When regenerating ("다른 조합 추천"), prefer candidates NOT in previous courses first
+    if avoid_ids:
+        fresh = [c for c in filtered if c["id"] not in avoid_ids]
+        if fresh:
+            filtered = fresh
 
     scored = []
     for c in filtered:
@@ -193,7 +202,7 @@ def _pick_best_candidate(
         if anchor is not None:
             dist = haversine_km(anchor["lat"], anchor["lng"], c["lat"], c["lng"])
             if dist <= 1.0:
-                total += 22
+                total += 20
             elif dist <= 2.5:
                 total += 12
             elif dist <= 5.0:
@@ -201,12 +210,18 @@ def _pick_best_candidate(
             else:
                 total -= min(28, dist * 2.5)
             if anchor.get("dong") and c.get("dong") and anchor["dong"] == c["dong"]:
-                total += 8
-        total += random.uniform(0, 6.0)
+                total += 6
+        total += random.uniform(0, 14.0 if diversify else 7.0)
         scored.append((total, c))
 
     scored.sort(key=lambda x: x[0], reverse=True)
-    return scored[0][1]
+    # Weighted pick from top-K quality candidates so every regeneration feels genuinely fresh!
+    top_k = scored[: (8 if diversify else 4)]
+    if len(top_k) == 1:
+        return top_k[0][1]
+    min_s = min(s for s, _ in top_k)
+    weights = [max(1.0, (s - min_s) + (6.0 if diversify else 3.0)) for s, _ in top_k]
+    return random.choices([c for _, c in top_k], weights=weights, k=1)[0]
 
 
 def _attach_route_metrics(stops: list[dict]) -> dict:
@@ -242,6 +257,7 @@ def generate_course(
     concept: str = "힐링",
     companion: str = "커플",
     enable_public_api: bool = True,
+    exclude_ids: list[str] | None = None,
 ) -> dict:
     weather = fetch_weather(store, sido, sigungu)
     live_places, active_api_providers = fetch_live_public_places(
@@ -256,6 +272,8 @@ def generate_course(
     used_ids: set[str] = set()
     used_names: set[str] = set()
     used_sub_cats: set[str] = set()
+    avoid_ids: set[str] = set(exclude_ids or [])
+    diversify = bool(avoid_ids)
     anchor = None
 
     for time_label, role_key, role_title in template:
@@ -269,7 +287,10 @@ def generate_course(
             exclude_ids=used_ids,
             live_places=live_places,
         )
-        chosen = _pick_best_candidate(cands, anchor, used_names, used_sub_cats, role_key)
+        chosen = _pick_best_candidate(
+            cands, anchor, used_names, used_sub_cats, role_key,
+            avoid_ids=avoid_ids, diversify=diversify,
+        )
         if not chosen:
             continue
 
